@@ -617,7 +617,14 @@
                 (is (= 200 (:status response)))
                 (is (logged? msg-matcher :info)))
               (finally
-                (fs/delete expected-path))))))))))
+                (fs/delete expected-path))))))
+
+      (testing "when a CSR is submitted"
+        (logutils/with-test-logging
+          (let [csr-stream (io/input-stream static-csr)
+                request    (assoc request :body csr-stream)]
+            (handle-put-certificate-request! settings (constantly nil) request)
+            (is (logged? #"Certificate request for test-agent received from 1\.1\.1\.1" :info)))))))))
 
 (deftest certificate-status-test
   (testing "read requests"

@@ -564,6 +564,10 @@ msgid "Could not find certificate_request {0}"
 msgstr ""
 
 #: src/clj/puppetlabs/services/ca/certificate_authority_core.clj
+msgid "Certificate request for {0} received from {1}"
+msgstr ""
+
+#: src/clj/puppetlabs/services/ca/certificate_authority_core.clj
 msgid "No valid CRLs submitted, nothing will be updated."
 msgstr ""
 
