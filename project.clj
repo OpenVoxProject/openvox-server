@@ -67,6 +67,7 @@
                          [net.logstash.logback/logstash-logback-encoder "8.1"]
                          [org.apache.commons/commons-exec "1.6.0"]
                          [org.bouncycastle/bcpkix-jdk18on "1.87"]
+                         [org.bouncycastle/bctls-jdk18on "1.87"]
                          [org.bouncycastle/bcpkix-fips "2.1.13"]
                          [org.bouncycastle/bc-fips "2.1.3"]
                          [org.bouncycastle/bctls-fips "2.1.25"]
@@ -201,7 +202,8 @@
                                         [beckon]
                                         [lambdaisland/uri]
                                         [org.openvoxproject/rbac-client :classifier "test" :scope "test"]]}
-             :dev-deps {:dependencies [[org.bouncycastle/bcpkix-jdk18on]]}
+             :dev-deps {:dependencies [[org.bouncycastle/bcpkix-jdk18on]
+                                       [org.bouncycastle/bctls-jdk18on]]}
              :dev [:defaults :dev-deps]
              :fips-deps {:dependencies [[org.bouncycastle/bcpkix-fips]
                                         [org.bouncycastle/bc-fips]
@@ -227,8 +229,11 @@
                                                             :mode "0644"}}
                                                  ;; Only used for installing vendored gems during packaging and not included
                                                  ;; in the final package, thus no :install key.
+                                                 ;; jruby-openssl 0.19+ needs bcutil to load and bctls for HTTPS.
                                                  {:artifact org.bouncycastle/bcpkix-jdk18on}
-                                                 {:artifact org.bouncycastle/bcprov-jdk18on}]
+                                                 {:artifact org.bouncycastle/bcprov-jdk18on}
+                                                 {:artifact org.bouncycastle/bctls-jdk18on}
+                                                 {:artifact org.bouncycastle/bcutil-jdk18on}]
                                           :project-files [{:file "resources/ext/java.security.fips"
                                                            :install {:path "/opt/puppetlabs/server/data/puppetserver"}}]}
                          :jvm-opts ["-Djava.security.properties==./resources/ext/java.security.fips"]}
@@ -258,6 +263,8 @@
                                                ;; specified in both places. TODO: fix this.
                                                [org.clojure/clojure]
                                                [org.bouncycastle/bcpkix-jdk18on]
+                                               ;; Required by jruby-openssl 0.19+ for HTTPS connections.
+                                               [org.bouncycastle/bctls-jdk18on]
                                                [org.openvoxproject/jruby-utils]
                                                ;; Do not modify this line. It is managed by the release process
                                                ;; via the scripts/sync_ezbake_dep.rb script.
@@ -268,9 +275,10 @@
                       :name "puppetserver"}
 
              :ezbake-fips {:dependencies ^:replace [[org.clojure/clojure]
-                                                    ;; The non-FIPS BC jar is only needed for installing vendored gems
-                                                    ;; at packaging time, and is not included in the final package.
+                                                    ;; The non-FIPS BC jars are only needed for installing vendored gems
+                                                    ;; at packaging time, and are not included in the final package.
                                                     [org.bouncycastle/bcpkix-jdk18on]
+                                                    [org.bouncycastle/bctls-jdk18on]
                                                     [org.openvoxproject/jruby-utils]
                                                     ;; Do not modify this line. It is managed by the release process
                                                     ;; via the scripts/sync_ezbake_dep.rb script.

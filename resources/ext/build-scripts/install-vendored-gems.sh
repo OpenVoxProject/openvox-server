@@ -28,8 +28,9 @@ install_gems () {
 # Runs the gem command of the server's JRuby with the gem home in jruby.conf.
 jruby_gem () {
   # JRuby Gem Install requires the non-FIPS BouncyCastle libraries, and only
-  # the non-FIPS libraries, to be present on the classpath.
-  gem_install_jars=(ext/classpath-jars/{bcpkix,bcprov}-jdk18on-*.jar)
+  # the non-FIPS libraries, to be present on the classpath. jruby-openssl 0.19+
+  # fails to load without bcutil and fails HTTPS connections without bctls.
+  gem_install_jars=(ext/classpath-jars/{bcpkix,bcprov,bctls,bcutil}-jdk18on-*.jar)
 
   java -cp "$(IFS=:; echo "${gem_install_jars[*]}"):puppet-server-release.jar" clojure.main -m puppetlabs.puppetserver.cli.gem --config jruby.conf -- "$@"
 }
