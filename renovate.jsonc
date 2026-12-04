@@ -62,6 +62,15 @@
       "registryUrls": ["https://gem.coop/@jossl-fips"],
       "extractVersion": "^(?<version>.+)-java$"
     },
+    // The non-FIPS BouncyCastle jars share transitive dependencies and must
+    // move in lockstep, or :pedantic? :abort fails the build.
+    {
+      "groupName": "bouncycastle updates",
+      "matchPackageNames": [
+        "org.bouncycastle:bcpkix-jdk18on",
+        "org.bouncycastle:bctls-jdk18on"
+      ]
+    },
     {
       "groupName": "bouncycastle fips updates",
       "matchPackageNames": [
