@@ -88,9 +88,16 @@
 
 
 (schema/defn handle-put-certificate-request!
+  "Handle a CSR submission. Logs the request with the submitting host's address
+   before validating or autosigning: the access log entry is only written after
+   the response completes, and the autosign command never receives the remote
+   address, so this line is the only record of where a CSR (accepted, rejected
+   or duplicate) came from."
   [ca-settings :- ca/CaSettings
    report-activity
    {:keys [body] {:keys [subject]} :route-params :as request}]
+  (log/info (i18n/trs "Certificate request for {0} received from {1}"
+                      subject (:remote-addr request)))
   (try+
     (let [report-activity-fn (ca/create-report-activity-fn report-activity request)]
       (ca/process-csr-submission! subject body ca-settings report-activity-fn)
