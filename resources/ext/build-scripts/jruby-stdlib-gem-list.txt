@@ -1,2 +1,2 @@
 # Add stdlib gems that need to be overridden with newer versions here.
-jruby-openssl 0.19.5
+jruby-openssl 0.19.6
