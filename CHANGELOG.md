@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [8.19.0](https://github.com/openvoxproject/openvox-server/tree/8.19.0) (2026-12-08)
+
+[Full Changelog](https://github.com/openvoxproject/openvox-server/compare/8.18.0...8.19.0)
+
+**Merged pull requests:**
+
+- \[Backport 8.x\] Reject requests for certificates with trailing dots [\#829](https://github.com/OpenVoxProject/openvox-server/pull/829) ([OpenVoxProjectBot](https://github.com/OpenVoxProjectBot))
+- Manage the tools.logging version [\#797](https://github.com/OpenVoxProject/openvox-server/pull/797) ([nmburgan](https://github.com/nmburgan))
+- Depend on openvox-agent \>=8.33.0 [\#780](https://github.com/OpenVoxProject/openvox-server/pull/780) ([rwaffen](https://github.com/rwaffen))
+
 ## [8.18.0](https://github.com/openvoxproject/openvox-server/tree/8.18.0) (2026-11-03)
 
 [Full Changelog](https://github.com/openvoxproject/openvox-server/compare/8.17.1...8.18.0)
