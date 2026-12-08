@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [9.3.0](https://github.com/openvoxproject/openvox-server/tree/9.3.0) (2026-12-08)
+
+[Full Changelog](https://github.com/openvoxproject/openvox-server/compare/9.2.0...9.3.0)
+
+**Implemented enhancements:**
+
+- Log CSR submissions with the requesting host's address [\#813](https://github.com/OpenVoxProject/openvox-server/pull/813) ([aro-lew](https://github.com/aro-lew))
+
+**Merged pull requests:**
+
+- Reject requests for certificates with trailing dots [\#828](https://github.com/OpenVoxProject/openvox-server/pull/828) ([Sharpie](https://github.com/Sharpie))
+- Relax JRuby version test to allow any 10.1.x [\#817](https://github.com/OpenVoxProject/openvox-server/pull/817) ([Sharpie](https://github.com/Sharpie))
+- Update to jruby-openssl 0.19.5 in non-FIPS builds [\#816](https://github.com/OpenVoxProject/openvox-server/pull/816) ([Sharpie](https://github.com/Sharpie))
+- Test the Ruby HTTP client with ssl\_trust\_store [\#798](https://github.com/OpenVoxProject/openvox-server/pull/798) ([nmburgan](https://github.com/nmburgan))
+- Vendor the FIPS build of jruby-openssl in the FIPS packages [\#792](https://github.com/OpenVoxProject/openvox-server/pull/792) ([nmburgan](https://github.com/nmburgan))
+- Run BouncyCastle FIPS in approved-only mode in the FIPS packages [\#791](https://github.com/OpenVoxProject/openvox-server/pull/791) ([nmburgan](https://github.com/nmburgan))
+- Depend on openvox-agent \>=9.4.0 [\#779](https://github.com/OpenVoxProject/openvox-server/pull/779) ([rwaffen](https://github.com/rwaffen))
+- Build FIPS packages during release [\#769](https://github.com/OpenVoxProject/openvox-server/pull/769) ([Sharpie](https://github.com/Sharpie))
+
 ## [9.2.0](https://github.com/openvoxproject/openvox-server/tree/9.2.0) (2026-11-03)
 
 [Full Changelog](https://github.com/openvoxproject/openvox-server/compare/9.1.1...9.2.0)
