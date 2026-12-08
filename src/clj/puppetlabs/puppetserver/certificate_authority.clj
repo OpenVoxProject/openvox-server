@@ -1118,7 +1118,8 @@
       {:kind :invalid-subject-name
        :msg  (i18n/tru "Subject contains a wildcard, which is not allowed: {0}" subject)}))
 
-  (when (str/ends-with? subject "-")
+  (when (or (str/ends-with? subject ".")
+            (str/ends-with? subject "-"))
     (log/info (i18n/tru "Rejecting subject \"{0}\" as it ends with an invalid character" subject))
     (sling/throw+
      {:kind :invalid-subject-name
