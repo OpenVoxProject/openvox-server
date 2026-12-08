@@ -6,6 +6,6 @@ net-smtp 0.5.2
 power_assert 2.0.5
 prime 0.1.4
 rake 13.4.2
-rexml 3.4.4
+rexml 3.4.6
 rss 0.3.1
 test-unit 3.7.9
