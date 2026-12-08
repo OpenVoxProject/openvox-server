@@ -1757,10 +1757,19 @@
          (ca/validate-subject!
           "rootca..example.org" "rootca..example.org"))))
 
-  (testing "subjects that end end in dot are valid"
-    (is (nil?
+  (testing "an exception is thrown when the hostnames end in dot"
+    (is (thrown+?
+         [:kind :invalid-subject-name
+          :msg "Subject hostname format is invalid"]
+         (ca/validate-subject!
+          "rootca." "rootca."))))
+
+  (testing "an exception is thrown when the FQDN ends in a dot"
+    (is (thrown+?
+          [:kind :invalid-subject-name
+           :msg "Subject hostname format is invalid"]
           (ca/validate-subject!
-           "rootca." "rootca."))))
+            "aaa1a-aaaaaaaaaaaaa-aaaaa-aaaa00." "aaa1a-aaaaaaaaaaaaa-aaaaa-aaaa00."))))
 
   (testing "subjects that end in an underscore are valid"
     (is (nil?
