@@ -698,8 +698,17 @@
                      new-crls (utils/pem->crls crl-path)]
                  (is (= (set old-crls) (set new-crls))))))))))))
 
+(deftest generated-ca-ttl-test
+  (testing "a ca-ttl shorter than 15 years gives 15 years"
+    (let [five-years-in-seconds (* 60 60 24 365 5)]
+      (is (= ca/min-generated-ca-ttl (ca/generated-ca-ttl five-years-in-seconds)))))
+  (testing "a ca-ttl longer than 15 years is kept"
+    (let [twenty-years-in-seconds (* 60 60 24 365 20)]
+      (is (= twenty-years-in-seconds (ca/generated-ca-ttl twenty-years-in-seconds))))))
+
 (deftest initialize!-test
-  (let [settings (testutils/ca-settings (ks/temp-dir))]
+  (let [settings    (testutils/ca-settings (ks/temp-dir))
+        before-init (ZonedDateTime/now ZoneOffset/UTC)]
 
     (ca/initialize! settings)
 
@@ -732,7 +741,10 @@
           (let [ca-pub-key (-> settings :capub utils/pem->public-key)
                 pub-key-sha (pubkey-sha1 ca-pub-key)]
             (is (= pub-key-sha
-                   (:key-identifier (utils/get-extension-value cert utils/authority-key-identifier-oid))))))))
+                   (:key-identifier (utils/get-extension-value cert utils/authority-key-identifier-oid))))))
+        (testing "is valid for 15 years when $ca-ttl is shorter"
+          (let [not-after (ZonedDateTime/ofInstant (.toInstant (.getNotAfter cert)) ZoneOffset/UTC)]
+            (is (within-seconds? (.plus before-init ca/min-generated-ca-ttl ChronoUnit/SECONDS) not-after 60))))))
 
     (testing "cakey"
       (let [key (-> settings :cakey utils/pem->private-key)]
@@ -777,6 +789,16 @@
       (let [key (-> settings :capub utils/pem->public-key)]
         (is (utils/public-key? key))
         (is (= 3072 (utils/keylength key)))))))
+
+(deftest initialize!-test-with-ca-ttl-over-15-years
+  (let [twenty-years-in-seconds (* 60 60 24 365 20)
+        settings                (assoc (testutils/ca-settings (ks/temp-dir)) :ca-ttl twenty-years-in-seconds)
+        before-init             (ZonedDateTime/now ZoneOffset/UTC)]
+    (ca/initialize! settings)
+    (testing "cacert is valid for $ca-ttl"
+      (let [cert      (-> settings :cacert utils/pem->cert)
+            not-after (ZonedDateTime/ofInstant (.toInstant (.getNotAfter cert)) ZoneOffset/UTC)]
+        (is (within-seconds? (.plus before-init twenty-years-in-seconds ChronoUnit/SECONDS) not-after 60))))))
 
 (deftest ca-fail-fast-test
   (testing "Directories not required but are created if absent"
@@ -881,7 +903,8 @@
   (let [tmp-confdir (fs/copy-dir confdir (ks/temp-dir))
         settings    (-> (testutils/master-settings tmp-confdir "master")
                         (assoc :dns-alt-names "onefish,twofish"))
-        ca-settings (testutils/ca-settings (str tmp-confdir "/ca"))]
+        ca-settings (testutils/ca-settings (str tmp-confdir "/ca"))
+        before-init (ZonedDateTime/now ZoneOffset/UTC)]
 
     (ca/retrieve-ca-cert! (:cacert ca-settings) (:localcacert settings))
     (ca/retrieve-ca-crl! (:cacrl ca-settings) (:hostcrl settings))
@@ -908,6 +931,10 @@
           (let [cli-auth-ext (utils/get-extension-value hostcert ca/cli-auth-oid)]
             (is (= "true" cli-auth-ext)
                 "The master cert should have the auth extension for the CA CLI.")))
+
+        (testing "is valid for 15 years when $ca-ttl is shorter"
+          (let [not-after (ZonedDateTime/ofInstant (.toInstant (.getNotAfter hostcert)) ZoneOffset/UTC)]
+            (is (within-seconds? (.plus before-init ca/min-generated-ca-ttl ChronoUnit/SECONDS) not-after 60))))
 
         (testing "is also saved in the CA's $signeddir"
           (let [signedpath (ca/path-to-cert (:signeddir ca-settings) "master")]

@@ -358,6 +358,12 @@
   "The longest valid duration for CA certs, in seconds. 50 standard years."
   1576800000)
 
+(def min-generated-ca-ttl
+  "The shortest duration, in seconds, of a CA certificate that this service
+   generates because none exists, and of the server certificate it signs.
+   15 standard years, the duration `puppetserver ca setup` gives both."
+  473040000)
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; Internal
 
@@ -397,6 +403,14 @@
         not-after  (.plus now ca-ttl ChronoUnit/SECONDS)]
     {:not-before (Date/from (.toInstant not-before))
      :not-after  (Date/from (.toInstant not-after))}))
+
+(schema/defn generated-ca-ttl :- schema/Int
+  "The duration, in seconds, of a CA certificate that this service generates
+   because none exists, and of the server certificate it signs: the longer of
+   `ca-ttl` and `min-generated-ca-ttl`. `ca-ttl` defaults to five years, which
+   suits the certificates the CA issues but not the CA itself."
+  [ca-ttl :- schema/Int]
+  (max ca-ttl min-generated-ca-ttl))
 
 
 (schema/defn settings->cadir-paths
@@ -1030,7 +1044,7 @@
         public-key  (utils/get-public-key keypair)
         private-key (utils/get-private-key keypair)
         x500-name   (utils/cn (:ca-name ca-settings))
-        validity    (cert-validity-dates (:ca-ttl ca-settings))
+        validity    (cert-validity-dates (generated-ca-ttl (:ca-ttl ca-settings)))
         serial      (next-serial-number! ca-settings)
         ;; Since this is a self-signed cert, the issuer key and the
         ;; key for this cert are the same
@@ -1285,7 +1299,7 @@
                                                  ca-cert
                                                  settings)
         x500-name      (utils/cn certname)
-        validity       (cert-validity-dates (:ca-ttl ca-settings))
+        validity       (cert-validity-dates (generated-ca-ttl (:ca-ttl ca-settings)))
         hostcert       (utils/sign-certificate (utils/get-subject-from-x509-certificate
                                                 ca-cert)
                                                ca-private-key
